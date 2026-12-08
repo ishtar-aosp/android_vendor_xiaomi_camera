@@ -1,9 +1,29 @@
 allow platform_app app_data_file:file execute;
 allow platform_app vendor_hal_camerapostproc_xiaomi_hwservice:hwservice_manager find;
 
-binder_call(platform_app, hal_camera_default)
+get_prop(platform_app, vendor_audio_prop)
+allow platform_app vendor_xdsp_device:chr_file r_file_perms;
+allow platform_app adsprpcd_file:dir r_dir_perms;
 
+type vendor_panel_info_prop;
+get_prop(platform_app, qemu_hw_prop)
+get_prop(platform_app, vendor_camera_sensor_prop)
+get_prop(platform_app, vendor_camera_p3enable_prop)
+get_prop(platform_app, vendor_display_prop)
+
+binder_call(platform_app, hal_camera_default)
 get_prop(platform_app, vendor_camera_prop)
 get_prop(platform_app, vendor_fp_prop)
 get_prop(platform_app, vendor_display_prop)
 get_prop(platform_app, vendor_panel_info_prop)
+
+# AI Vision (p_aivs_init): fastrpc kütüphane dizini izlenir
+allow platform_app vendor_file:dir watch;
+
+# /vendor/dsp altındaki dosyaların (fastrpc_shell_unsigned_3, libc++.so.1, libc++abi.so.1)
+# okuması domain.te neverallow'u nedeniyle verilemez (coredomain -> vendor_file_type:file).
+# Red durumunda libSnpeHtpV73Skel.so cDSP'de yine açılıyor ve AI Vision init başarılı oluyor.
+dontaudit platform_app adsprpcd_file:file { read open getattr map };
+
+# persist.vendor.fastrpc.* cihazda tanımlı değil, okuma reddi sonucu değiştirmez
+dontaudit platform_app vendor_default_prop:file { read open getattr map };
